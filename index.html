@@ -2,61 +2,57 @@
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>Цветочек</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
-  * { margin: 0; padding: 0; box-sizing: border-box; }
+  * { margin:0; padding:0; box-sizing:border-box; }
   html, body {
-    height: 100%;
-    background: #000;
-    color: #4cff8a;
-    font-family: 'Courier New', 'Consolas', monospace;
-    overflow: hidden;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
+    height:100%; width:100%;
+    background:#050008;
+    color:#ff2a6d;
+    font-family: 'Courier New', Consolas, monospace;
+    overflow:hidden;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
   }
 
-  #terminal {
-    text-align: center;
-    line-height: 1.15;
-    white-space: pre;
-    font-size: 18px;
-    font-weight: bold;
-    letter-spacing: 0.5px;
-    color: #4cff8a;
-    text-shadow: 0 0 6px rgba(76, 255, 138, 0.55);
-    user-select: none;
+  #art {
+    white-space:pre;
+    text-align:center;
+    line-height:1;
+    font-size:10px;
+    font-weight:bold;
+    color:#ff2a6d;
+    text-shadow:
+      0 0 4px rgba(255,42,109,.95),
+      0 0 12px rgba(255,42,109,.65),
+      0 0 26px rgba(255,42,109,.35);
+    user-select:none;
   }
 
   #name {
-    margin-top: 28px;
-    font-size: 34px;
-    font-weight: bold;
-    color: #ff6fa5;
-    letter-spacing: 6px;
-    text-shadow: 0 0 12px rgba(255, 111, 165, 0.7);
-    opacity: 0;
-    transform: scale(0.7);
-    transition: opacity 0.6s ease, transform 0.6s ease;
+    margin-top:24px;
+    font-size:34px;
+    font-weight:bold;
+    color:#ffffff;
+    letter-spacing:8px;
+    text-shadow: 0 0 10px #ff2a6d, 0 0 24px #ff2a6d;
+    opacity:0;
+    transform:scale(.6);
+    transition: opacity .5s ease, transform .5s ease;
   }
+  #name.show { opacity:1; transform:scale(1); }
 
-  #name.show {
-    opacity: 1;
-    transform: scale(1);
-  }
-
-  @media (max-width: 500px) {
-    #terminal { font-size: 13px; }
-    #name { font-size: 28px; }
-  }
+  @media (max-width:520px) { #art { font-size:8px; } #name { font-size:28px; } }
+  @media (max-width:380px) { #art { font-size:6.5px; } #name { font-size:24px; } }
 </style>
 </head>
 <body>
 
-<div id="terminal"></div>
+<div id="art"></div>
 <div id="name">Ваня</div>
 
 <script>
@@ -64,92 +60,96 @@
   tg.ready();
   tg.expand();
 
-  const el = document.getElementById('terminal');
+  const artEl = document.getElementById('art');
   const nameEl = document.getElementById('name');
 
-  // Кадры: от закрытого бутона к раскрытому цветку (символьная графика)
-  const frames = [
-`      .
-     ( )
-      |
-      |`,
+  // Матрица
+  const W = 80, H = 42;
 
-`       .
-     .-'-.
-    (  o  )
-     '-.-'
-       |
-      /|\\`,
+  // Символы разной плотности (как на скриншоте)
+  const SYMBOLS = ['@', '#', '*', '+', ':', '.', ' '];
 
-`        .
-      .-'-.
-    .-'  o  '-.
-   (  o  .  o  )
-    '-.  |  .-'
-       '-'|'
-       / | \\`,
+  // Полярная роза: r = R * (1 + a * cos(k * theta))
+  // k = 5 лепестков, a управляет раскрытием (0 = бутон, 1 = полный цветок)
+  function petalRadius(theta, openness) {
+    return 12 + 10 * openness * Math.cos(5 * theta);
+  }
 
-`         .-.
-       .'   '.
-      /   o   \\
-     ;  o | o  ;
-      \\   |   /
-       '. | .'
-         '|'
-        / | \\
-       /  |  \\`,
+  function isPetal(x, y, openness) {
+    const cx = W / 2, cy = H / 2;
+    const dx = (x - cx) * 0.55; // сжатие по X (символы шире, чем выше)
+    const dy = y - cy;
+    const r = Math.sqrt(dx * dx + dy * dy);
+    const theta = Math.atan2(dy, dx);
 
-`          _.-._
-        .'  _  '.
-       /  .'o'.  \\
-      ;  ( o o )  ;
-       \\  '.o.'  /
-        '._ | _.'
-           |
-          /|\\
-         / | \\
-        /  |  \\`,
+    // Радиус контура лепестка
+    const R = petalRadius(theta, openness);
 
-`          _.-._
-        .'  _  '.
-       /  .'o'.  \\
-      ;  ( o o )  ;
-       \\  '.o.'  /
-        '._ | _.'
-           |
-          /|\\
-         / | \\
-        /  |  \\`,
+    // Шум у края — рваный контур
+    const jitter = (Math.random() - 0.5) * 1.4;
 
-`        _.-""-._
-      .'   __   '.
-     /   .'  '.   \\
-    ;   /  o   \\   ;
-    |  |  o o  |  |
-    ;   \\  o  /   ;
-     \\   '.  .'   /
-      '.   ''   .'
-        '-.__.-'
-           ||
-           ||
-          /||\\`
-  ];
+    return r < R + jitter && r > 2;
+  }
 
+  function isCenter(x, y) {
+    const cx = W / 2, cy = H / 2;
+    const dx = (x - cx) * 0.55;
+    const dy = y - cy;
+    return Math.sqrt(dx * dx + dy * dy) < 3.2;
+  }
+
+  // Генерация кадра при заданной степени раскрытия (0..1)
+  function makeFrame(openness) {
+    const lines = [];
+    for (let y = 0; y < H; y++) {
+      let line = '';
+      for (let x = 0; x < W; x++) {
+        const inC = isCenter(x, y);
+        const inP = isPetal(x, y, openness);
+
+        if (inC) {
+          // Плотный центр: золотые символы
+          line += SYMBOLS[Math.floor(Math.random() * 2)]; // @ или #
+        } else if (inP) {
+          // Плотность зависит от радиуса и random
+          const cx = W / 2, cy = H / 2;
+          const dx = (x - cx) * 0.55, dy = y - cy;
+          const r = Math.sqrt(dx * dx + dy * dy);
+
+          // Чем ближе к центру лепестка — плотнее
+          const density = Math.max(0, 1 - r / (10 + 10 * openness));
+          const pick = Math.random() * (1.4 - density) * SYMBOLS.length;
+          line += SYMBOLS[Math.min(SYMBOLS.length - 1, Math.floor(pick))];
+        } else {
+          // Редкий «звёздный» шум вокруг
+          line += Math.random() < 0.012 ? '.' : ' ';
+        }
+      }
+      lines.push(line);
+    }
+    return lines.join('\n');
+  }
+
+  // Последовательность раскрытия
+  const steps = [0.15, 0.35, 0.6, 0.85, 1.0, 1.0];
   let i = 0;
 
-  function render() {
-    el.textContent = frames[i];
+  function nextFrame() {
+    const openness = steps[i];
+    artEl.textContent = makeFrame(openness);
     i++;
-    if (i < frames.length) {
-      // Плавное «раскрытие»: последние кадры чуть медленнее
-      const delay = i < frames.length - 1 ? 320 : 700;
-      setTimeout(render, delay);
+    if (i < steps.length) {
+      setTimeout(nextFrame, 360);
     } else {
-      setTimeout(() => nameEl.classList.add('show'), 400);
+      // Финальная перерисовка с мерцанием
+      setTimeout(() => {
+        artEl.textContent = makeFrame(1.0);
+        setTimeout(() => nameEl.classList.add('show'), 300);
+      }, 300);
     }
   }
 
-  setTimeout(render, 500);
+  nextFrame();
 </script>
 </body>
 </html>
