@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Цветочек</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background: radial-gradient(circle at 50% 40%, #fff0f6, #ffd6e8 60%, #ffb3d1);
+    font-family: 'Segoe UI', sans-serif;
+    overflow: hidden;
+  }
+
+  .flower {
+    position: relative;
+    width: 200px;
+    height: 200px;
+    margin-bottom: 40px;
+  }
+
+  /* Лепестки */
+  .petal {
+    position: absolute;
+    width: 70px;
+    height: 90px;
+    background: linear-gradient(180deg, #ff6fa5, #ff3d7f);
+    border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+    top: 50%;
+    left: 50%;
+    transform-origin: 50% 100%;
+    transform: translate(-50%, -100%) scale(0) rotate(0deg);
+    opacity: 0;
+    animation: bloom 1.6s ease-out forwards;
+    box-shadow: 0 0 12px rgba(255, 61, 127, 0.4);
+  }
+
+  /* 6 лепестков вокруг центра */
+  .petal:nth-child(1) { animation-delay: 0.1s; --angle: 0deg; }
+  .petal:nth-child(2) { animation-delay: 0.2s; --angle: 60deg; }
+  .petal:nth-child(3) { animation-delay: 0.3s; --angle: 120deg; }
+  .petal:nth-child(4) { animation-delay: 0.4s; --angle: 180deg; }
+  .petal:nth-child(5) { animation-delay: 0.5s; --angle: 240deg; }
+  .petal:nth-child(6) { animation-delay: 0.6s; --angle: 300deg; }
+
+  @keyframes bloom {
+    0%   { transform: translate(-50%, -100%) scale(0) rotate(var(--angle)); opacity: 0; }
+    60%  { transform: translate(-50%, -100%) scale(1.1) rotate(var(--angle)); opacity: 1; }
+    100% { transform: translate(-50%, -100%) scale(1) rotate(var(--angle)); opacity: 1; }
+  }
+
+  /* Центр цветка */
+  .center {
+    position: absolute;
+    width: 60px;
+    height: 60px;
+    background: radial-gradient(circle at 35% 35%, #ffe066, #ffb703);
+    border-radius: 50%;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%) scale(0);
+    animation: centerPop 0.8s ease-out 0.9s forwards;
+    box-shadow: 0 0 20px rgba(255, 183, 3, 0.6);
+    z-index: 2;
+  }
+
+  @keyframes centerPop {
+    0%   { transform: translate(-50%, -50%) scale(0); }
+    70%  { transform: translate(-50%, -50%) scale(1.25); }
+    100% { transform: translate(-50%, -50%) scale(1); }
+  }
+
+  /* Надпись "Ваня" */
+  .name {
+    font-size: 48px;
+    font-weight: 800;
+    color: #ff3d7f;
+    letter-spacing: 2px;
+    opacity: 0;
+    transform: translateY(20px);
+    animation: nameIn 1s ease-out 1.6s forwards;
+    text-shadow: 0 2px 10px rgba(255, 61, 127, 0.3);
+  }
+
+  @keyframes nameIn {
+    to { opacity: 1; transform: translateY(0); }
+  }
+</style>
+</head>
+<body>
+  <div class="flower">
+    <div class="petal"></div>
+    <div class="petal"></div>
+    <div class="petal"></div>
+    <div class="petal"></div>
+    <div class="petal"></div>
+    <div class="petal"></div>
+    <div class="center"></div>
+  </div>
+  <div class="name">Ваня</div>
+
+  <script>
+    const tg = window.Telegram.WebApp;
+    tg.ready();
+    tg.expand(); // развернуть на весь экран
+  </script>
+</body>
+</html>
